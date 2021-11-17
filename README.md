@@ -1,7 +1,7 @@
 # Assignment 4: Nano (180 points)
 
 ## Forming groups
-If you wish, this assignment may be completed by groups of two.  When accepting the assignment, please create a group name based on your CruzIDs in alphanumeric order. For example, if your group consists of two students with CruzIDs `ghopper` and `alovelac`, then the group name should be `alovelac-ghopper`.  Failure to properly name your group might result in confusion during grading, so please try to do this correctly!  **It is difficult (but not impossible) to change groups after the assignment has been accepted, so it is best to coordinate with your partner before creating a group to avoid mistakes.**
+If you wish, this assignment may be completed by groups of two.  When accepting the assignment, please create a group name that begins with the prefix "hw4-" and includes your CruzIDs. **It is difficult (but not impossible) to change groups after the assignment has been accepted, so it is best to coordinate with your partner before creating a group to avoid mistakes.**
 
 ## Submission Instructions
 To submit your code, first commit and push your repository to GitHub. To see the output of the auto-grader tests, click 'Pull Requests' and select Feedback. You can see the output of the tests under the Checks tab.
