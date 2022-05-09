@@ -1,7 +1,7 @@
 # Assignment 4: Nano (180 points)
 
 ## Forming groups
-If you wish, this assignment may be completed by groups of two.  When accepting the assignment, please create a group name that begins with the prefix "hw4-" and includes your CruzIDs. **It is difficult (but not impossible) to change groups after the assignment has been accepted, so it is best to coordinate with your partner before creating a group to avoid mistakes.**
+If you wish, this assignment may be completed by groups of two.  If working in a group, only one partner should submit to Gradescope, and should choose the other partner as a "Team Member" on Gradescope when submitting.
 
 ## Submission Instructions
 To submit your code, first commit and push your repository to GitHub. To see the output of the auto-grader tests, click 'Pull Requests' and select Feedback. You can see the output of the tests under the Checks tab.
@@ -25,7 +25,7 @@ that you need to rethink your solution.
 
 The assignment is in the files:
 
-1. [Eval.hs][/src/Language/Nano/Eval.hs]
+* [Eval.hs](/src/Language/Nano/Eval.hs)
 
 and
 
