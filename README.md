@@ -23,15 +23,9 @@ No individual function requires more than 15-25
 lines, so if your answer is longer, you can be sure
 that you need to rethink your solution.
 
-The assignment is in the files:
+The code you need to modidy is in [Eval.hs](/src/Language/Nano/Eval.hs), but be sure to look carefully at [Types.hs](/src/Language/Nano/Types.hs) as well.
 
-* [Eval.hs](/src/Language/Nano/Eval.hs)
-
-and
-
-+ [tests/Test.hs](/tests/Test.hs) has some sample tests,
-  and testing code that you will use to check your
-  assignments before submitting.
+[tests/Tests.hs](/tests/Test.hs) has some sample tests, and testing code that you will use to check your assignments before submitting.
 
 You should only need to modify the parts of the files which say:
 
