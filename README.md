@@ -26,9 +26,9 @@ No individual function requires more than 15-25
 lines, so if your answer is longer, you can be sure
 that you need to rethink your solution.
 
-The code you need to modidy is in [Eval.hs](/src/Language/Nano/Eval.hs), but be sure to look carefully at [Types.hs](/src/Language/Nano/Types.hs) as well.
+The code you need to modify is in `src/Language/Nano/Eval.hs`, but be sure to look carefully at `src/Language/Nano/Types.hs` as well.
 
-[tests/Tests.hs](/tests/Test.hs) has some sample tests, and testing code that you will use to check your assignments before submitting.
+`tests/Test.hs` has some sample tests, and testing code that you will use to check your assignments before submitting.
 
 You should only need to modify the parts of the files which say:
 
@@ -43,10 +43,10 @@ with suitable Haskell implementations.
 
 ## Assignment Testing and Evaluation
 
-Most of the points, will be awarded automatically, by
+Most of the points will be awarded automatically by
 **evaluating your functions against a given test suite**.
 
-[Tests.hs](/tests/Test.hs) contains a very small suite
+`tests/Test.hs` contains a very small suite
 of tests which gives you a flavor of of these tests.
 When you run
 
@@ -70,7 +70,7 @@ OVERALL SCORE = ... / ...
 
 **If your output does not have one of the above your code will receive a zero**
 
-If for some problem, you cannot get the code to compile,
+If for some reason you cannot get the code to compile,
 leave it as is with the `error ...` with your partial
 solution enclosed below as a comment.
 
@@ -107,9 +107,9 @@ data Binop
 
 ### Expressions
 
-All Nano programs correspond to **expressions**
+All Nano programs correspond to **expressions**,
 each of which will be represented within your
-interpreter by Haskell values of type `Expr`.
+interpreter by Haskell values of type `Expr`:
 
 ```haskell
 data Expr
@@ -132,11 +132,13 @@ variable names:
 type Id = String
 ```
 
-The following lists some Nano expressions,
-and the value of type `Expr` used to represent
+The following lists some example Nano expressions,
+and the corresponding values of type `Expr` used to represent
 the expression inside your interpreter.
 
-1. Let-bindings
+1. `Let`-expressions
+
+The `let`-expression
 
 ```haskell
 let x = 3 in x + x		
@@ -149,7 +151,9 @@ ELet "x" (EInt 3)
   (EBin Plus (EVar "x") (EVar "x"))
 ```
 
-2. Anonymous Functions definitions
+2. Anonymous function definitions
+
+The function
 
 ```haskell
 \x -> x + 1
@@ -161,7 +165,9 @@ is represented by
 ELam "x" (EBin Plus (EVar "x") (EInt 1))
 ```
 
-3. Function applications ("calls")
+3. Function applications (also known as "function calls")
+
+The function application
 
 ```haskell
 f x									
@@ -173,10 +179,12 @@ is represented by
 EApp (EVar "f") (EVar "x")
 ```
 
-4. (Recursive) Named Functions
+4. (Recursive) named function definitions
+
+The expression
 
 ```haskell
-let f = \ x -> f x in
+let f = \x -> f x in
   f 5	    
 ```
 
@@ -187,11 +195,10 @@ ELet "f" (ELam "x" (EApp (EVar "f") (EVar "x")))
   (EApp (Var "f") (EInt 5))
 ```
 
-
 ### Values
 
-We will represent Nano **values**, i.e. the results
-of evaluation, using the following datatype
+We will represent Nano **values**, i.e., the results
+of evaluation, using the following datatype:
 
 ```haskell
 data Value
@@ -203,18 +210,18 @@ data Value
   | VPrim (Value -> Value)
 ```
 
-where an `Env` is simply a dictionary: a list of pairs
+where an `Env` is simply a *dictionary* -- a list of pairs
 of variable names and the values they are bound to:
 
 ```haskell
 type Env = [(Id, Value)]
 ```
 
-Intuitively, the Nano integer value `4` and boolean value
+Intuitively, the Nano integer value `4` and Boolean value
 `True` are represented respectively as `VInt 4` and `VBool True`.
 
 - `VClos env "x" e` represents a function with argument `"x"`
-   and body-expression `e` that was defined in an environment
+   and body expression `e` that was defined in an environment
    `env`.
 
 ## Problem 1: Nano Interpreter (Eval.hs)
@@ -331,7 +338,7 @@ data Value = ...
 throw (Error "type error")
 ```
 
-When you are done, you should see the following behavior
+When you are done, you should see the following behavior:
 
 ```haskell
 >>> eval []  (EBin Le (EInt 2) (EInt 3))
@@ -344,7 +351,7 @@ False
 *** Exception: Error {errMsg = "type error: binop"}
 ```
 
-Also note that, so long as you error message is appropriate, you will receive
+Also note that, so long as your error message is appropriate, you will receive
 points. We will not be checking for an exact error message. However,
 it should contain the substring 'type error:'.
 
@@ -376,8 +383,7 @@ False
 
 ### (c) 25 points
 
-Now consider the extended the types as shown below which includes
-the *let-in* expressions which introduce local bindings.
+Now consider the extended types as shown below, which include `let`-expressions which introduce local bindings.
 
 ```haskell
 data Expr
