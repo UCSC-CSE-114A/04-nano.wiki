@@ -1,7 +1,10 @@
 # Assignment 4: Nano (180 points)
 
 ## Forming groups
-If you wish, this assignment may be completed by groups of two.  If working in a group, only one partner should submit to Gradescope, and should choose the other partner as a "Team Member" on Gradescope when submitting.
+
+If you wish, this assignment may be completed by groups of two.
+
+To work around ongoing issues with groups in GitHub Classroom, this assignment is configured as an individual assignment rather than as a group assignment, so each person who accepts the assignment on GitHub Classroom will have an individual repository created for them.  However, you can still work with a partner if you choose to.  In that case, we suggest choosing one partner's repository in which to do all of the group's work, and then adding the other partner as a collaborator to that repository.
 
 ## Submission Instructions
 To submit your code, first commit and push your repository to GitHub. To see the output of the auto-grader tests, click 'Pull Requests' and select Feedback. You can see the output of the tests under the Checks tab.
