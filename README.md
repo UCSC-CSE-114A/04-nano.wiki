@@ -1,18 +1,5 @@
 # Assignment 4: Nano (180 points)
 
-## Forming groups
-
-If you wish, this assignment may be completed by groups of two.
-
-To work around ongoing issues with groups in GitHub Classroom, this assignment is configured as an individual assignment rather than as a group assignment, so each person who accepts the assignment on GitHub Classroom will have an individual repository created for them.  However, you can still work with a partner if you choose to.  In that case, we suggest choosing one partner's repository in which to do all of the group's work, and then adding the other partner as a collaborator to that repository.
-
-## Submission Instructions
-To submit your code, first commit and push your repository to GitHub. To see the output of the auto-grader tests, click 'Pull Requests' and select Feedback. You can see the output of the tests under the Checks tab.
-
-**When you have completed the assignment, submit your repo to Gradescope by choosing GitHub as the submission method and selecting your repository and the branch containing your completed assignment. Unless you created your own branches, the branch is called 'main'**. You can access Gradescope through the Canvas assignment page.
-
-## Overview
-
 The overall objective of this assignment is to
 fully understand the notions of
 
@@ -22,39 +9,76 @@ fully understand the notions of
 
 by implementing an interpreter for a subset of Haskell.
 
-No individual function requires more than 15-25
-lines, so if your answer is longer, you can be sure
-that you need to rethink your solution.
+## Environment and Setup
 
-The code you need to modify is in `src/Language/Nano/Eval.hs`, but be sure to look carefully at `src/Language/Nano/Types.hs` as well.
+To complete this assignment, you will need the following tools installed. You can either install these on your own system, or use the [CSE 114A Dev Container](https://github.com/UCSC-CSE-114A/cs114a-devcontainer), which has everything you need preinstalled.
 
-`tests/Test.hs` has some sample tests, and testing code that you will use to check your assignments before submitting.
+* Haskell's [Stack](https://docs.haskellstack.org/en/stable/) toolchain
+    - The Stack website has specific instructions for each operating system (e.g. Windows, MacOS).
+* The UCSC [autograder](https://github.com/edulinq/autograder-py) command-line interface
+    - This can be installed using `python3 -m pip install autograder-py`.
+    - You will need to have Python installed on your system to use the autograder client.
 
-You should only need to modify the parts of the files which say:
+## Submission Instructions
+
+**This assignment may be done either individually, or as a team of two.** When you accept the assignment on GitHub Classroom, you'll be asked to create a team or join an existing team.  If you want to work individually, just create a new team for yourself (and name your team however you like).  If you want to work together with another student, then decide which person will create the team, and then have the other person join the newly created team.  Both of you will need to accept the assignment on GitHub Classroom, but the first person will create the team and the second person will join the team.  The team will then work together in a single repository. **Do not join someone's team without getting their permission first!**
+
+When you are ready to submit your solutions to the autograder, follow these instructions step-by-step:
+
+1. You **must** create a file `INTEGRITY.md` at the top level of your assignment repository in which you give credit to all sources you used while working on the assignment. Thorough citation is the way to avoid running afoul of accusations of misconduct.
+    - So that you have an idea of the level of detail that is expected, there is an [example `INTEGRITY.md` file](https://ucsc-cse-114a.github.io/spring24/static_files/INTEGRITY.example.md) that you can reference.
+    - If you didn't reference any external sources, just say so in `INTEGRITY.md`.
+    - **If you work as a team, then your team's `INTEGRITY.md` file should include the names of both teammates, and should explain how you collaborated on all the assignment problems.**
+2. Commit your changes and push your Git repository. (You should be doing this regularly anyway!)
+3. Submit your solutions using the autograder client:
+    ```shell
+    python3 -m autograder.cli.submission.submit \
+        --user "YOUR UCSC EMAIL HERE" \
+        --pass "YOUR AUTOGRADER PASSWORD HERE" \
+        INTEGRITY.md \
+        src/Language/Nano/Eval.hs
+    ```
+    This command will submit your code for evaluation and print out the autograding results.
+    - **WARNING:** The "autograder password" is not the same as your UCSC Blue or Gold password! You should have received an email from the autograder system near the start of the academic term; that's the password you should be using.
+
+If you worked on a team, then **each teammate still needs to individually submit the assignment to the autograder** and will individually receive a grade.
+
+**Important:** If you choose to work as a team of two, **both teammates will still be expected to understand and explain all of the team's submitted code during code walks**. So you need to **work on all the problems collaboratively (e.g., Alice and Bob pair program on all problems), rather than splitting it up** (e.g., Alice does problem 1 alone, Bob does problem 2 alone, ...). As a result, working on a team may actually be *harder* than working alone (e.g., if your teammate isn't great at communication and collaboration). We recommend working alone *unless* you have already identified a teammate who you know well and are confident that you can communicate and collaborate well with.
+
+You can submit as many times as you like before the deadline, and only the last submission will be counted.
+
+The autograder client has several other commands that you might find useful.
+* To see the results of your last submission, use `python3 -m autograder.cli.submission.peek` with the same `--user` and `--pass` parameters as above.
+* To see the results of all of your previous submissions, use `python3 -m autograder.cli.submission.history` with the same `--user` and `--pass` parameters as above.
+
+The [autograder client documentation](https://github.com/edulinq/autograder-py/blob/main/README.md#commands-for-students) has a fuller list of commands and their uses.
+
+If you cannot get your implementation of a function to compile by the time you submit your solutions, leave the broken function defined as `error ...`, with your partial solution enclosed below as a comment. Since all of your solutions are are compiled together, a compile-time error with one solution would prevent **all** of them from being graded!
+
+
+## Solving the Problems
+
+In this assignment, you will edit the [src/Language/Nano/Eval.hs](../blob/main/src/Language/Nano/Eval.hs) file. This file contains a set of functions with bodies that simply throw an error (`error "TBD: "`); your mission is to complete those functions according to the problem descriptions below. You should only need to modify the parts of the files that say `error "TBD: ..."` with suitable Haskell implementations. However, you may define your own helper functions if it helps you; and if you're asked to fill in a function definition, such as:
 
 ```haskell
-error "TBD: ..."
+f xs = error "TBD: ..."
 ```
 
-with suitable Haskell implementations.
+you are also allowed to split this definition into multiple equations, like so:
 
-**Note:** Start early! The next assignment builds on top of this one.
-
-
-## Assignment Testing and Evaluation
-
-Most of the points will be awarded automatically by
-**evaluating your functions against a given test suite**.
-
-`tests/Test.hs` contains a very small suite
-of tests which gives you a flavor of of these tests.
-When you run
-
-```shell
-$ stack test
+```haskell
+f []     = ...
+f (x:xs) = ...
 ```
 
-Your last lines should have
+All the problems require relatively little code ranging from 2 to 10 lines. If any function requires more than that, you can be sure that you need to rethink your solution.
+
+
+## Checking your Solutions
+
+As you complete each problem, you should run `stack test` to check for various possible issues with your solution. If any tests fail, you will not get full credit. Conversely, you should assume that the autograder may run some additional tests that are not included with the assignment; so having a clean `stack test` does not necessarily mean that your assignment will get full points. You should only trust the numbers reported by the autograder when you [submit your assignment](https://github.com/UCSC-CSE-114A/03-env/wiki/README/_edit#submission-instructions).
+
+When you run `stack test`, the end of the output should include the lines
 
 ```
 All N tests passed (...)
@@ -68,15 +92,14 @@ K out of N tests failed
 OVERALL SCORE = ... / ...
 ```
 
-**If your output does not have one of the above your code will receive a zero**
+**If your output does not have one of the above, your code will receive a zero.**
 
-If for some reason you cannot get the code to compile,
-leave it as is with the `error ...` with your partial
-solution enclosed below as a comment.
+The other lines will give you a readout for each test. You are encouraged to try to understand the testing code, but you will not be graded on this.
 
-The other lines will give you a readout for each test.
-You are encouraged to try to understand the testing code,
-but you will not be graded on this.
+You may also find it useful to use the Haskell interpreter, GHCi, to test your code by hand. To do this, run the `stack ghci` command, which should wait for further input on a `ghci> ` prompt. You can enter Haskell expressions at this prompt to evaluate them, including expressions that use functions defined in the assignment. The [`ghci` documentation](https://downloads.haskell.org/ghc/latest/docs/users_guide/ghci.html) has a fuller introduction to GHCi.
+
+
+# Problem Descriptions
 
 ## Data Structures and Overview
 
@@ -141,7 +164,7 @@ the expression inside your interpreter.
 The `let`-expression
 
 ```haskell
-let x = 3 in x + x		
+let x = 3 in x + x    
 ```
 
 is represented by
@@ -170,7 +193,7 @@ ELam "x" (EBin Plus (EVar "x") (EInt 1))
 The function application
 
 ```haskell
-f x									
+f x                 
 ```
 
 is represented by
@@ -185,7 +208,7 @@ The expression
 
 ```haskell
 let f = \x -> f x in
-  f 5	    
+  f 5     
 ```
 
 is represented by
@@ -224,19 +247,18 @@ Intuitively, the Nano integer value `4` and Boolean value
    and body expression `e` that was defined in an environment
    `env`.
 
-## Problem 1: Nano Interpreter (Eval.hs)
+## Part 1: Nano Interpreter (Eval.hs)
 
-In this problem, you will implement an interpreter for Nano.
+In this part, you will implement an interpreter for Nano.
 
-### (a) 25 points
-
+### Problem 1(a): 25 points
 
 First consider the (restricted subsets of) types described below:
 
 ```haskell
 data Binop = Plus | Minus | Mul
 
-data Expr  = EInt Int  		
+data Expr  = EInt Int     
            | EVar Id
            | EBin Binop Expr Expr
 
@@ -308,7 +330,7 @@ recompiled, you should get the following behavior:
 *** Exception: Error {errMsg = "unbound variable: p"}
 ```
 
-### (b) 25 points
+### Problem 1(b): 25 points
 
 Next, add support for the binary operators
 
@@ -381,7 +403,7 @@ True
 False
 ```
 
-### (c) 25 points
+### Problem 1(c): 25 points
 
 Now consider the extended types as shown below, which include `let`-expressions which introduce local bindings.
 
@@ -404,7 +426,7 @@ recompiled, you should get the following behavior:
 3
 ```
 
-### (d)  25 points
+### Problem 1(d): 25 points
 
 Next, extend the evaluator so it includes the expressions
 corresponding to function definitions and applications.
@@ -412,8 +434,8 @@ corresponding to function definitions and applications.
 ```haskell
 data Expr
   = ...
-	| ELam Id   Expr
-	| EApp Expr Expr
+  | ELam Id   Expr
+  | EApp Expr Expr
 ```
 
 In the above,
@@ -429,7 +451,7 @@ values yielded by your evaluator to include closures.
 ```haskell
 data Value
   = ...
-	| VClos Env Id Expr
+  | VClos Env Id Expr
 ```
 
 For now, assume the functions *are not recursive*.
@@ -458,7 +480,7 @@ recompiled, you should get the following behavior:
 102
 ```
 
-### (e) 35 points
+### Problem 1(e): 35 points
 
 Make the above work for recursively defined functions.
 Once you have implemented this functionality, you should
@@ -475,7 +497,7 @@ get the following behavior:
 ```
 
 
-### (f) 45 points
+### Problem 1(f) 45 points
 
 Finally, extend your program to support operations on lists.
 
