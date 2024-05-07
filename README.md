@@ -2,7 +2,7 @@
 
 On the previous couple of assignments, you became comfortable with the concepts of *abstract syntax trees* and *environments*.  On this assignment, you will make heavy use of those concepts by implementing an interpreter for a small functional programming language called *Nano*.
 
-The Nano language supports data types like integers, Booleans, and lists (and operations on all of them); `if`-expressions, and `let`-expressions. Most importantly, it supports *functions*.  By implementing the Nano interpreter, you will become comfortable with the concpets of *scoping*, *binding*, and *closures*.
+The Nano language supports data types like integers, Booleans, and lists (and operations on all of them); `if`-expressions, and `let`-expressions. Most importantly, it supports *functions*, including recursive functions.  By implementing the Nano interpreter, you will become comfortable with the concpets of *scoping*, *binding*, and *closures*.
 
 When you complete this assignment, you will be able to interpret Nano programs, such as the following:
 
@@ -19,7 +19,7 @@ let foldr f b xs = if xs == []
           foldr add 0 l
 ```
 
-This program defines the `foldr` function in Nano (using an `if`-expression and various operations on lists), defines the `add` function in Nano, defines a list, and then calls `foldr` with `add`, `0`, and the list as arguments.  Your job will be to implement all the pieces that make the interpreter handle programs like this and produce a value (in this case, `10`).
+This program defines a recursive `foldr` function in Nano (using an `if`-expression and various operations on lists), defines an `add` function in Nano, defines a list, and then calls `foldr` with `add`, `0`, and the list as arguments.  Your job will be to implement all the pieces that make the interpreter handle programs like this and produce a value (in this case, `10`).
 
 Let's dive in!
 
