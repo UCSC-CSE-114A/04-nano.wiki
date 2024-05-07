@@ -1,13 +1,27 @@
-# Assignment 4: Nano (180 points)
+# Assignment 4: A Nano Interpreter (180 points)
 
-The overall objective of this assignment is to
-fully understand the notions of
+On the previous couple of assignments, you became comfortable with the concepts of *abstract syntax trees* and *environments*.  On this assignment, you will make heavy use of those concepts by implementing an interpreter for a small functional programming language called *Nano*.
 
-* scoping,
-* binding,
-* environments and closures
+The Nano language supports data types like integers, Booleans, and lists (and operations on all of them); `if`-expressions, and `let`-expressions. Most importantly, it supports *functions*.  By implementing the Nano interpreter, you will become comfortable with the concpets of *scoping*, *binding*, and *closures*.
 
-by implementing an interpreter for a subset of Haskell.
+When you complete this assignment, you will be able to interpret Nano programs, such as the following:
+
+```
+let foldr f b xs = if xs == [] 
+                       then b 
+                       else let h = head xs in 
+                            let t = tail xs in 
+                              f h (foldr f b t) 
+  in
+    let add x y = x + y 
+      in
+        let l = [1, 2, 3, 4] in
+          foldr add 0 l
+```
+
+This program defines the `foldr` function in Nano (using an `if`-expression and various operations on lists), defines the `add` function in Nano, defines a list, and then calls `foldr` with `add`, `0`, and the list as arguments.  Your job will be to implement all the pieces that make the interpreter handle programs like this and produce a value (in this case, `10`).
+
+Let's dive in!
 
 ## Environment and Setup
 
