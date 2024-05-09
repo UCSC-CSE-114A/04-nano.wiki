@@ -173,7 +173,7 @@ The following lists some example Nano expressions,
 and the corresponding values of type `Expr` used to represent
 the expression inside your interpreter.
 
-1. `Let`-expressions
+#### 1. `Let`-expressions
 
 The `let`-expression
 
@@ -188,7 +188,7 @@ ELet "x" (EInt 3)
   (EBin Plus (EVar "x") (EVar "x"))
 ```
 
-2. Anonymous function definitions
+#### 2. Anonymous function definitions
 
 The function
 
@@ -202,7 +202,7 @@ is represented by
 ELam "x" (EBin Plus (EVar "x") (EInt 1))
 ```
 
-3. Function applications (also known as "function calls")
+#### 3. Function applications (also known as "function calls")
 
 The function application
 
@@ -216,7 +216,7 @@ is represented by
 EApp (EVar "f") (EVar "x")
 ```
 
-4. (Recursive) named function definitions
+#### 4. (Recursive) named function definitions
 
 The expression
 
