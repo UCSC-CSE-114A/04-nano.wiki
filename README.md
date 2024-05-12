@@ -169,28 +169,70 @@ variable names:
 type Id = String
 ```
 
-The following lists some example Nano expressions,
-and the corresponding values of type `Expr` used to represent
-the expression inside your interpreter.
+The following lists what each constructor of `Expr` represents.
 
-#### 1. `Let`-expressions
+#### Primitives
 
-The `let`-expression
+Nano has three kinds of primitive expressions: integers, Booleans, and nil.
+
+- The `EInt` constructor is used to represent integer values.
+  + For example, the integer `3` is represented as `EInt 3`.
+- The `EBool` constructor is used to represent Boolean values.
+  + For example, the Boolean `True` is represented as `EBool True`.
+- The `ENil` constructor is used to represent the empty list.
+  + For example, the empty list is represented as `ENil`.
+  + We will discuss how to construct lists using the `Cons` operator later.
+
+#### Variables
+
+Nano has variables, which are represented by the `EVar` constructor. It takes a single argument of type `Id`, which is the name of the variable. For example, the variable `x` is represented as `EVar "x"`.
+
+#### Binary Operators
+
+Binary operators are special built-in functions that take two expressions and return a new expression. The `EBin` constructor is used to represent binary operators. It takes three arguments: a kind of operator (a value of type `Binop`), and two expressions to which the operator is applied. For example, the expression `x + y` is represented as `EBin Plus (EVar "x") (EVar "y")`. The detailed specification of the binary operators are discussed in the later sections.
+
+#### `If`-expressions
+
+The `If` expression is used to conditionally evaluate one of two expressions. It is represented by the `EIf` constructor, which takes three arguments: the condition expression, and the two expressions to evaluate based on the condition. For example, the expression
 
 ```haskell
-let x = 3 in x + x    
+if True then 1 else 2
 ```
 
-is represented by
+is represented as
+
+```haskell
+EIf (EBool True) (EInt 1) (EInt 2)
+```
+
+#### `Let`-expressions
+
+In Haskell, `let` expressions are used to bind variables to expressions locally within another expression. The syntax is
+
+```haskell
+let binder = expression1 in expression2
+```
+
+The `let` expression binds the variable `binder` to the value of `expression1`, and then evaluates `expression2` in the context of that binding.
+
+For example, the expression
+
+```haskell
+let x = 3 in x + x
+```
+
+binds the variable `x` to the value `3`, and then evaluates the expression `x + x` in the context of that binding (which is `6`).
+
+In Nano, `let`-expressions are represented by the `ELet` constructor. It takes three arguments: the name of the variable being bound, the expression to which it is bound, and the expression in which the variable is bound. For instance, the above expression would be represented in Nano as
 
 ```haskell
 ELet "x" (EInt 3)
   (EBin Plus (EVar "x") (EVar "x"))
 ```
 
-#### 2. Anonymous function definitions
+#### Anonymous function definitions
 
-The function
+Functions in Nano are represented by the `ELam` constructor. It takes two arguments: the name of the formal parameter of the function, and the body of the function. For example, the function
 
 ```haskell
 \x -> x + 1
@@ -202,7 +244,7 @@ is represented by
 ELam "x" (EBin Plus (EVar "x") (EInt 1))
 ```
 
-#### 3. Function applications (also known as "function calls")
+#### Function applications (also known as "function calls")
 
 The function application
 
@@ -216,20 +258,33 @@ is represented by
 EApp (EVar "f") (EVar "x")
 ```
 
-#### 4. (Recursive) named function definitions
+#### (Recursive) named function definitions
 
-The expression
+By combining `let`-expressions and anonymous functions, we can define named functions in Nano. For example, in the following expression, we give the anonymous function `\x -> x + 1` the name `f` and then apply it to `5`:
 
 ```haskell
-let f = \x -> f x in
-  f 5     
+let f = \x -> x + 1 in
+  f 5
 ```
 
-is represented by
+The complete version of Nano will also support recursive functions. That is, when defining a named function with `let` and lambda, the function body can refer to the function itself. For example, the following expression defines a recursive function `fact` that computes the factorial of a number and then applies it to `5`:
 
 ```haskell
-ELet "f" (ELam "x" (EApp (EVar "f") (EVar "x")))
-  (EApp (Var "f") (EInt 5))
+let fact = \x -> if x == 0 then 1 else x * fact (x - 1) in
+  fact 5
+```
+
+Notice that the definition of `fact` refers to `fact` itself in the body of the function. This allows us to define recursive functions in Nano without needing to use a fixed-point combinator (e.g., the Y combinator).
+
+The above expression is represented in Nano as
+
+```haskell
+ELet "f"
+  (ELam "x"
+    (EIf (EBin Eq (EVar "x") (EInt 0))
+      (EInt 1)
+      (EBin Mul (EVar "x") (EApp (EVar "f") (EBin Minus (EVar "x") (EInt 1)))))
+  (EApp (EVar "f") (EInt 5))
 ```
 
 ### Values
@@ -254,20 +309,33 @@ of variable names and the values they are bound to:
 type Env = [(Id, Value)]
 ```
 
-Intuitively, the Nano integer value `4` and Boolean value
-`True` are represented respectively as `VInt 4` and `VBool True`.
+(This is the same as the list representation of environments (`ListEnv`) from the previous assignment.)
 
-- `VClos env "x" e` represents a function with argument `"x"`
-   and body expression `e` that was defined in an environment
-   `env`.
+#### Integers and Booleans
 
-## Part 1: Nano Interpreter (Eval.hs)
+Integers and Booleans are represented as `VInt` and `VBool` values, respectively. Intuitively, the Nano integer value `4` and Boolean value `True` are represented respectively as `VInt 4` and `VBool True`.
 
-In this part, you will implement an interpreter for Nano.
+#### Closures
 
-### Problem 1(a): 25 points
+Functions are represented as `VClos env x e` where `env` is the environment at the point where that function was declared, `x` is the argument, and `e` is the body expression of the function. 
 
-First consider the (restricted subsets of) types described below:
+#### Lists
+
+Lists are represented as nested pairs of values. `VPair` is used to represent a pair of values, and `VNil` is used to represent the empty list. For example, the list `[1, 2, 3]` is represented as
+
+```haskell
+VPair (VInt 1) (VPair (VInt 2) (VPair (VInt 3) VNil))
+```
+
+#### Primitive functions
+
+You will implement a few primitive functions in Nano. These are represented as `VPrim` values. The `VPrim` constructor takes a function of type `Value -> Value` that directly operates on values. When a primitive function is applied to a value, it will call the function with the value as an argument and return the result.
+
+## Part 1: Arithmetic Expressions and Variables
+
+In each part, you will build the Nano interpreter incrementally, adding support for new data types and operations. When you are done, your interpreter will be able to evaluate any Nano expression and return the correct result.
+
+In this part, consider the (restricted subsets of) types described below:
 
 ```haskell
 data Binop = Plus | Minus | Mul
@@ -279,31 +347,24 @@ data Expr  = EInt Int
 data Value = VInt Int
 ```
 
-That is,
-
 - An *expression* is either an `Int` constant,
   a variable, or a binary operator applied
   to two sub-expressions.
-
+  + A binary operator is one of `Plus`, `Minus`, or `Mul` and performs the corresponding arithmetic operation on the two sub-expressions.
 - A *value* is an integer, and an *environment*
   is a list of pairs of variable names and values.
 
-Write a Haskell function
+### Problem 1: Lookup and Extend Environments
 
-```haskell
-lookupId :: Id -> Env -> Value
-```
+First, let us define two helper functions, `lookupId` and `extend`, to work with environments.
 
-where `lookupId x env` returns the most recent
-binding for the variable `x` (i.e. the first from the left)
-in the list representing the environment.
-If no such value is found, you should throw an error:
+`lookupId :: Id -> Env -> Value` takes a variable name and an environment and returns the most recent binding for the variable in the environment. Unlike the `lookup` function from the previous assignment, `lookupId` returns `Value` instead of `Maybe Value`. If no such value is found, the function throws an error using the `throw` function:
 
 ```haskell
 throw (Error ("unbound variable: " ++ x))
 ```
 
-When you are done you should get the following behavior:
+When you are done, you should get the following behavior:
 
 ```haskell
 >>> lookupId "z1" env0
@@ -319,22 +380,36 @@ When you are done you should get the following behavior:
 *** Exception: Error {errMsg = "unbound variable: mickey"}
 ```
 
-Next, use `lookupId` to write a function
+`extendEnv :: Id -> Value -> Env -> Env` takes a variable name, a value, and an environment, and returns a new environment that extends the old one with the new binding. The new binding should be added to the front of the list, so that it is the most recent binding.
 
 ```haskell
-eval :: Env -> Expr -> Value
+>>> lookupId "x" (extendEnv "x" (VInt 3) env0)
+3
+
+>>> lookupId "mickey" (extendEnv "mickey" (VInt 5) env0)
+5
 ```
 
-such that `eval env e` evaluates the Nano
-expression `e` in the environment `env`
-(i.e. uses `env` for the values of the
-**free variables** in `e`), and throws
-an `Error "unbound variable"` if the
-expression contains a free variable
-that is **not bound** in `env`.
+### Problem 1(b): Binary Arithmetic Operators
 
-Once you have implemented this functionality and
-recompiled, you should get the following behavior:
+Recall that we represent programs as expressions (of type `Expr`) and their results of evaluation as values (of type `Value`). When evaluating a binary operator expression (such as `1 + 2`), we evaluate the two sub-expressions, obtain their values, and then apply the operator to get the new value.
+
+To handle binary arithmetic operators, implement the `evalOp :: Binop -> Value -> Value -> Value`. This function takes a binary operator and two values, and returns the result of applying the operator to the two values. You only need to implement the cases for `Plus`, `Minus`, and `Mul` at this point -- the other cases will be added later.
+
+```haskell
+>>> evalOp Plus (VInt 1) (VInt 2)
+3
+
+>>> evalOp Minus (VInt 3) (VInt 2)
+1
+
+>>> evalOp Mul (VInt 2) (VInt 3)
+6
+```
+
+### Problem 1(c): Evaluating Arithmetic Expressions
+
+Now, we get to the heart of the interpreter: evaluating expressions. `eval :: Env -> Expr -> Value` takes an environment and an expression, and returns the value of the expression in the environment. You should implement the cases for `EInt`, `EVar`, and `EBin`. You should use the `lookupId` and `evalOp` functions you implemented earlier. The function should throw an error if the expression contains a free variable that is not bound in the environment. 
 
 ```haskell
 >>> eval env0 (EBin Minus (EBin Plus "x" "y") (EBin Plus "z" "z1"))
@@ -344,70 +419,80 @@ recompiled, you should get the following behavior:
 *** Exception: Error {errMsg = "unbound variable: p"}
 ```
 
-### Problem 1(b): 25 points
+## Part 2: Boolean Expressions and Conditionals
 
-Next, add support for the binary operators
+Next, we add support for Boolean expressions and conditionals. The types are extended as follows:
 
 ```haskell
 data Binop = ...
            | Eq | Ne | Lt | Le | And | Or
-```
 
-This will require using the new value type `Bool`
+data Expr  = ...
+            | EBool Bool
+            | EIf  Expr Expr Expr
 
-```haskell
 data Value = ...
-           | VBool Bool
+            | VBool Bool
 ```
 
-* The operators `Eq` and `Ne` should work if both operands
-  are `VInt` values, or if both operands are `VBool` values.  
+### Problem 2(a): Binary Boolean Operators
 
-* The operators `Lt` and `Le` are only defined for `VInt`
-  values, and `&&` and `||` are only defined for `VBool`
-  values.
+Implement the `evalOp` function to handle the new binary operators. 
 
-* Other pairs of arguments are **invalid** and you should
-  throw a suitable error.
+`Eq` and `Ne` compare two values for equality and inequality, respectively. These two operators should work for any pair of values regardless of their types. If the two values are equal (both in value and type), the result should be `VBool True`; otherwise, the result should be `VBool False`. The `Value` type is an instance of the `Eq` type class, so you can use the `==` and `/=` operators to compare values.
 
-```haskell
-throw (Error "type error")
-```
+`Lt` and `Le` compare two integer values for less than and less than or equal, respectively. If the first value is less than the second, the result should be `VBool True`; otherwise, the result should be `VBool False`. If either value is not an integer, the function should throw an error.
 
-When you are done, you should see the following behavior:
+`And` and `Or` are logical operators that take two Boolean values and return a new Boolean value. If either value is not a Boolean, the function should throw an error.
+
+If one of the operands is not of the correct type, the function should throw an error using `throw (Error "type error")`. Note that you will receive points as long as the error message contains the substring "type error". It is a good idea to include a more descriptive error message, such as the name of the operator that caused the error, to help with debugging.
+
+When you are done, you should get the following behavior:
 
 ```haskell
->>> eval []  (EBin Le (EInt 2) (EInt 3))
+>>> evalOp Eq (VInt 1) (VInt 1)
 True
 
->>> eval []  (EBin Eq (EInt 2) (EInt 3))
+>>> evalOp Eq (VInt 1) (VInt 2)
 False
 
->>> eval []  (EBin Lt (EInt 2) (EBool True))
-*** Exception: Error {errMsg = "type error: binop"}
+>>> evalOp Eq (VBool True) (VBool True)
+True
+
+>>> evalOp Eq (VBool True) (VInt 1)
+False
+
+>>> evalOp Lt (VInt 1) (VInt 2)
+True
+
+>>> evalOp Le (VInt 2) (VInt 1)
+False
+
+>>> evalOp Le (VBol True) (VBool False)
+*** Exception: Error {errMsg = "type error"}
+
+>>> evalOp And (VBool True) (VBool False)
+False
+
+>>> evalOp Or (VBool True) (VBool False)
+True
+
+>>> evalOp And (VBool True) (VInt 1)
+*** Exception: Error {errMsg = "type error"}
 ```
 
-Also note that, so long as your error message is appropriate, you will receive
-points. We will not be checking for an exact error message. However,
-it should contain the substring 'type error:'.
+### Problem 2(b): Evaluating Boolean Expressions
 
-Next, implement the evaluation of `EIf p t f` expressions.  
+Modify the `eval` function to handle Boolean expressions. You should implement the cases for `EBool` and `EIf`. 
 
-1. First, evaluate the `p`; if `p` does not evaluate to a
-   `VBool` value, then your evaluator should
-   `throw (Error "type error")`,
+`EBool` simply evaluates to the `VBool` value it contains.
 
-2. If `p` evaluates to the true value then the expression
-   `t` should be evaluated and returned as the value of
-   the entire `If` expression,
-
-3. Instead, if `p` evaluates to the false value, then `f`
-   should be evaluated and that result should be returned.
-
-Once you have implemented this functionality,
-you should get the following behavior:
+`EIf` evaluates the first expression as a Boolean value. If it is `True`, the second expression is evaluated and returned. If it is `False`, the third expression is evaluated and returned. If the first expression is not a Boolean, the function should throw an error.
 
 ```haskell
+>>> eval [] (EBool True)
+True
+
 >>> let e1 = EIf (EBin Lt "z1" "x") (EBin Ne "y" "z") (EBool False)
 >>> eval env0 e1
 True
@@ -415,20 +500,37 @@ True
 >>> let e2 = EIf (EBin Eq "z1" "x") (EBin Le "y" "z") (EBin Le "z" "y")
 >>> eval env0 e2
 False
+
+>>> eval env0 (EIf (EInt 1) (EInt 2) (EInt 3))
+*** Exception: Error {errMsg = "type error"}
 ```
 
-### Problem 1(c): 25 points
-
-Now consider the extended types as shown below, which include `let`-expressions which introduce local bindings.
+You should also be able to use the new binary operators.
 
 ```haskell
-data Expr
-  = ...
-  | ELet Id   Expr  Expr
+>>> eval [] (EBin And (EBool True) (EBool False))
+False
 ```
 
-The expression `ELet x e1 e2` should be evaluated
-as the Haskell expression `let x = e1 in e2`.
+## Part 3: `Let`-expressions and Functions
+
+Next, we add support for `let`-expressions and functions. The types are extended as follows:
+
+```haskell
+data Expr = ...
+          | ELet Id   Expr  Expr
+          | ELam Id   Expr
+          | EApp Expr Expr
+
+data Value = ...
+           | VClos Env Id Expr
+```
+
+### Problem 3(a): Evaluating `Let`-expressions
+
+Modify the `eval` function to handle `let`-expressions. You should implement the case for `ELet`.
+
+`ELet` evaluates the first expression in the current environment, and then extends the environment with the variable name and the value of the first expression. The second expression is then evaluated in the extended environment.
 
 Once you have implemented this functionality and
 recompiled, you should get the following behavior:
@@ -440,65 +542,25 @@ recompiled, you should get the following behavior:
 3
 ```
 
-### Problem 1(d): 25 points
+### Problem 3(b): Evaluating Functions
 
-Next, extend the evaluator so it includes the expressions
-corresponding to function definitions and applications.
+Next, extend the `eval` function to handle lambda expressions and function applications. You should implement the cases for `ELam` and `EApp`.
 
-```haskell
-data Expr
-  = ...
-  | ELam Id   Expr
-  | EApp Expr Expr
-```
+`ELam` evaluates to a closure value that captures the current environment, the formal parameter, and the body expression of the function.
 
-In the above,
+When evaluating a function application `EApp e1 e2`, we first evaluate the two sub-expressions. If `e1` evaluates to a closure value, we extend the closure's environment with the formal parameter and the value of `e2`, and then evaluate the body expression in the extended environment. If `e1` is not a closure value, the function should throw a type error.
 
-* `ELam x e` corresponds to the function defined `\x -> e`, and
-
-* `EApp e1 e2` corresponds to the Haskell expression `e1 e2`
-   (i.e. applying the argument `e2` to the function `e1`).
-
-To evaluate functions, you will need to extend the set of
-values yielded by your evaluator to include closures.
-
-```haskell
-data Value
-  = ...
-  | VClos Env Id Expr
-```
-
-For now, assume the functions *are not recursive*.
-
-However, functions do have values represented by
-the `VClos env x e` where
-
-* `env` is the environment at the point where
-   that function was declared,
-* `x` is the formal parameter, and
-* `e` the body expression of the function.  
-
-Extend your implementation of `eval` by adding the
-appropriate cases for the new type constructors.
 Once you have implemented this functionality and
 recompiled, you should get the following behavior:
 
 ```haskell
 >>> eval [] (EApp (ELam "x" (EBin Plus "x" "x")) (EInt 3))
 6
-
->>> let e3 = ELet "h" (ELam "y" (EBin Plus "x" "y")) (EApp "f" "h")
->>> let e2 = ELet "x" (EInt 100) e3
->>> let e1 = ELet "f" (ELam "g" (ELet "x" (EInt 0) (EApp "g" (EInt 2)))) e2
->>> eval [] e1
-102
 ```
 
-### Problem 1(e): 35 points
+### Problem 3(c): Recursive Functions
 
-Make the above work for recursively defined functions.
-Once you have implemented this functionality, you should
-get the following behavior:
+Make the above work for recursively defined functions. That is, when evaluating a `let`-expression, the binder should be able to refer to itself in the body expression. For example, the following expression defines a recursive function `fact` that computes the factorial of a number and then applies it to `5`:
 
 ```haskell
 -- >>> :{
@@ -510,10 +572,23 @@ get the following behavior:
 -- 3628800
 ```
 
+<details>
+  <summary>Hint</summary>
 
-### Problem 1(f) 45 points
+  Haskell is a lazy language, so you can define an expression that refers to itself. For example, the following expression defines a list of integers that starts with `1` and then appends the rest of the list to itself:
 
-Finally, extend your program to support operations on lists.
+  ```haskell
+  let l = 1 : l in l
+  ```
+
+  The `let`-expression binds the variable `l` to the list `1 : l`, where `l` refers to the list itself, creating an infinite list of `1`s. When evaluating the expression, Haskell will only evaluate the part of the list that is needed, so it will not be an infinite loop.
+
+  You can use a similar technique to enable recursive functions in Nano. When evaluating `let f = e1 in e2`, we want to evaluate `e1` in an environment where `f` is bound to the value of `e1` so that `e1` can refer to `f` in its body. How can you modify the `ELet` case in the `eval` function to achieve this?
+</details>
+
+## Part 4: Lists
+
+Finally, we add support for lists. The types are extended as follows:
 
 ```haskell
 data Binop = ...
@@ -527,11 +602,33 @@ data Value = ...
            | VPair Value Value
 ```
 
-In addition to the changes to the data types, add support
-for two functions `head` and `tail` which do what the
-corresponding Haskell functions do. Once you have implemented
-this functionality and recompiled, you should get the
-following behavior
+### Problem 4(a): `Cons` Operator and `ENil` Expression
+
+Modify the `evalOp` function to handle the `Cons` operator. The `Cons` operator takes two values and returns a pair (a `VPair` value) of the two values.
+
+```haskell
+>>> evalOp Cons (VInt 1) (VInt 2)
+(1 : 2)
+```
+
+Also, update the `eval` function to handle the `ENil` expression. `ENil` should evaluate to `VNil`.
+
+```haskell
+>>> eval [] ENil
+[]
+```
+
+### Problem 4(b): `head` and `tail` Functions
+
+Finally, let us add support for two functions `head` and `tail` that operate on lists.
+
+These two functions are different from regular functions in that they are not defined in the Nano program. This is because they need to operate on values directly, rather than expressions. To handle this, we will define them as primitive functions and add them to the environment when evaluating expressions.
+
+`VPrim` is used to represent primitive functions. It takes a function of type `Value -> Value` that directly operates on values. When a primitive function is applied to a value, it will call the function with the value as an argument and return the result.
+
+Modify the `eval` function so that when a value is applied to `VPrim`, the function is called on the value and returns the new value.
+
+Then, implement the `head` and `tail` functions and add them to `prelude`. The `head` function should take a pair and return the first element, and the `tail` function should take a pair and return the second element. If the value is not a pair, the function should throw a type error. `prelude` is the default environment that is used when evaluating expressions. Add the `head` and `tail` functions to the `prelude` environment so they will be available when evaluating expressions.
 
 ```haskell
 >>> let el = EBin Cons (EInt 1) (EBin Cons (EInt 2) ENil)
@@ -545,4 +642,63 @@ following behavior
 >>> execExpr (EApp "tail" el)
 (2 : [])
 ```
-The constructor `VPrim` will come in handy here.  
+
+##  Debugging Tips
+
+As with the previous assignments, you can use the `stack ghci` command to start the GHCi interpreter with your code loaded. You can then use the `:t` command to check the type of an expression, and the `:r` command to reload your code after making changes. 
+
+This assignment provides a set of helper functions to test your code.
+
+### `execExpr`
+
+The `execExpr` function takes an expression and evaluates it in the `prelude` environment. We used this function to test the examples in the problem descriptions. You can use it to test your code as well.
+
+```haskell
+>>> execExpr (EBin Plus (EInt 1) (EInt 2))
+1
+```
+
+### `parse`
+
+The project comes with a parser that can parse a string into an expression. You can use  `parse :: String -> Expr` to obtain an expression from a string. 
+
+```haskell
+>>> parse "1 + 2"
+EBin Plus (EInt 1) (EInt 2)
+
+>>> parse "let x = 1 in x + 2"
+ELet "x" (EInt 1) (EBin Plus (EVar "x") (EInt 2))
+```
+
+Note that backslashes (`\`) are escape characters in Haskell strings, so you need to escape them with another backslash to write lambda expressions. For example, the lambda expression `\x -> x + 1` should be written as `"\\x -> x + 1"`.
+
+```haskell
+>>> parse "\\x -> x + 1"
+ELam "x" (EBin Plus (EVar "x") (EInt 1))
+```
+
+### `execString`
+
+The `execString` function takes a string, parse the string into an expression, and evaluates it in the `prelude` environment. This function is useful for testing your code with strings.
+
+```haskell
+>>> execString "1 + 2"
+3
+
+>>> execString "let x = 1 in x + 2"
+3
+
+>>> execString "(\\x -> x + 1) 3"
+4
+```
+
+### `execFile`
+
+The `execFile` function takes a file path, reads the file, and evaluates the contents in the `prelude` environment. This function is useful for testing your code with files.
+
+```haskell
+>>> execFile "tests/input/t1.hs"
+45
+```
+
+You can create your own test files using the Nano syntax and call `execFile` to evaluate them.
