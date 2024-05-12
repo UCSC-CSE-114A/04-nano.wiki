@@ -90,7 +90,7 @@ All the problems require relatively little code ranging from 2 to 10 lines. If a
 
 ## Checking your Solutions
 
-As you complete each problem, you should run `stack test` to check for various possible issues with your solution. If any tests fail, you will not get full credit. Conversely, you should assume that the autograder may run some additional tests that are not included with the assignment; so having a clean `stack test` does not necessarily mean that your assignment will get full points. You should only trust the numbers reported by the autograder when you [submit your assignment](https://github.com/UCSC-CSE-114A/03-env/wiki/README/_edit#submission-instructions).
+As you complete each problem, you should run `stack test` to check for various possible issues with your solution. If any tests fail, you will not get full credit. Conversely, you should assume that the autograder may run some additional tests that are not included with the assignment; so having a clean `stack test` does not necessarily mean that your assignment will get full points. You should only trust the numbers reported by the autograder when you [submit your assignment](https://github.com/UCSC-CSE-114A/04-nano/wiki/README/_edit#submission-instructions).
 
 When you run `stack test`, the end of the output should include the lines
 
@@ -354,7 +354,7 @@ data Value = VInt Int
 - A *value* is an integer, and an *environment*
   is a list of pairs of variable names and values.
 
-### Problem 1: Lookup and Extend Environments
+### Problem 1(a): Lookup and Extend Environments
 
 First, let us define two helper functions, `lookupId` and `extend`, to work with environments.
 
@@ -481,6 +481,13 @@ True
 *** Exception: Error {errMsg = "type error"}
 ```
 
+Three operators from the previous part (`Plus`, `Minus`, and `Mul`) only work on integers, so you should throw an error if they are applied to non-integer values.
+
+```haskell
+>>> evalOp Plus (VBool True) (VInt 2)
+*** Exception: Error {errMsg = "type error"}
+```
+
 ### Problem 2(b): Evaluating Boolean Expressions
 
 Modify the `eval` function to handle Boolean expressions. You should implement the cases for `EBool` and `EIf`. 
@@ -493,13 +500,13 @@ Modify the `eval` function to handle Boolean expressions. You should implement t
 >>> eval [] (EBool True)
 True
 
->>> let e1 = EIf (EBin Lt "z1" "x") (EBin Ne "y" "z") (EBool False)
->>> eval env0 e1
-True
+>>> let e1 = EIf (EBool True) (EInt 2) (EBool True)
+>>> eval [] e1
+2
 
->>> let e2 = EIf (EBin Eq "z1" "x") (EBin Le "y" "z") (EBin Le "z" "y")
->>> eval env0 e2
-False
+>>> let e2 = EIf (EBool False) (EInt 2) (EBool True)
+>>> eval [] e2
+True
 
 >>> eval env0 (EIf (EInt 1) (EInt 2) (EInt 3))
 *** Exception: Error {errMsg = "type error"}
@@ -536,7 +543,7 @@ Once you have implemented this functionality and
 recompiled, you should get the following behavior:
 
 ```haskell
->>> let e1 = EBin Plus "x" "y"
+>>> let e1 = EBin Plus (EVar "x") (EVar "y")
 >>> let e2 = ELet "x" (EInt 1) (ELet "y" (EInt 2) e1)
 >>> eval [] e2
 3
@@ -554,7 +561,7 @@ Once you have implemented this functionality and
 recompiled, you should get the following behavior:
 
 ```haskell
->>> eval [] (EApp (ELam "x" (EBin Plus "x" "x")) (EInt 3))
+>>> eval [] (EApp (ELam "x" (EBin Plus (EVar "x") (EVar "x"))) (EInt 3))
 6
 ```
 
