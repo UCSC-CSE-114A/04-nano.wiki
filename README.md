@@ -2,7 +2,7 @@
 
 On the previous couple of assignments, you became comfortable with the concepts of *abstract syntax trees* and *environments*.  On this assignment, you will make heavy use of those concepts by implementing an interpreter for a small functional programming language called *Nano*.
 
-The Nano language supports data types like integers, Booleans, and lists (and operations on all of them); `if`-expressions, and `let`-expressions. Most importantly, it supports *functions*, including recursive functions.  By implementing the Nano interpreter, you will become comfortable with the concpets of *scoping*, *binding*, and *closures*.
+The Nano language supports data types like integers, Booleans, and lists (and operations on all of them); `if`-expressions, and `let`-expressions. Most importantly, it supports *functions*, including recursive functions.  By implementing the Nano interpreter, you will become comfortable with the concepts of *scoping*, *binding*, and *closures*.
 
 When you complete this assignment, you will be able to interpret Nano programs, such as the following:
 
