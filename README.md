@@ -637,6 +637,8 @@ Modify the `eval` function so that when a value is applied to `VPrim`, the funct
 
 Then, implement the `head` and `tail` functions and add them to `prelude`. The `head` function should take a pair and return the first element, and the `tail` function should take a pair and return the second element. If the value is not a pair, the function should throw a type error. `prelude` is the default environment that is used when evaluating expressions. Add the `head` and `tail` functions to the `prelude` environment so they will be available when evaluating expressions.
 
+If `head` or `tail` is applied to a non-list value or the empty list, the function should throw an error.
+
 ```haskell
 >>> let el = EBin Cons (EInt 1) (EBin Cons (EInt 2) ENil)
 
@@ -652,9 +654,9 @@ Then, implement the `head` and `tail` functions and add them to `prelude`. The `
 
 ##  Debugging Tips
 
-As with the previous assignments, you can use the `stack ghci` command to start the GHCi interpreter with your code loaded. You can then use the `:t` command to check the type of an expression, and the `:r` command to reload your code after making changes. 
+As with the previous assignments, you can use the `stack ghci` command to start the GHCi interpreter with your code loaded.
 
-This assignment provides a set of helper functions to test your code.
+This assignment provides a set of functions to help test your code.
 
 ### `execExpr`
 
