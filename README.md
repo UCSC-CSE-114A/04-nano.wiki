@@ -1,4 +1,4 @@
-# Assignment 4: A Nano Interpreter (180 points)
+# Assignment 4: A Nano Interpreter (190 points)
 
 On the previous couple of assignments, you became comfortable with the concepts of *abstract syntax trees* and *environments*.  On this assignment, you will make heavy use of those concepts by implementing an interpreter for a small functional programming language called *Nano*.
 
