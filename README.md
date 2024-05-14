@@ -213,10 +213,10 @@ EIf (EBool True) (EInt 1) (EInt 2)
 In Haskell, `let` expressions are used to bind variables to expressions locally within another expression. The syntax is
 
 ```haskell
-let binder = expression1 in expression2
+let <var> = <expr> in <body>
 ```
 
-The `let` expression binds the variable `binder` to the value of `expression1`, and then evaluates `expression2` in the context of that binding.
+The `let` expression binds the variable `<var>` to the value of `<expr>`, and then evaluates `<body>` in the context of that binding.
 
 For example, the expression
 
@@ -226,7 +226,7 @@ let x = 3 in x + x
 
 binds the variable `x` to the value `3`, and then evaluates the expression `x + x` in the context of that binding (which is `6`).
 
-In Nano, `let`-expressions are represented by the `ELet` constructor. It takes three arguments: the name of the variable being bound, the expression to which it is bound, and the expression in which the variable is bound. For instance, the above expression would be represented in Nano as
+In Nano, `let`-expressions are represented by the `ELet` constructor. It takes three arguments: the name of the variable being bound, the expression to which it is bound, and the expression representing the body which the variable is bound. For instance, the above expression would be represented in Nano as
 
 ```haskell
 ELet "x" (EInt 3)
