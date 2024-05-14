@@ -112,6 +112,7 @@ The other lines will give you a readout for each test. You are encouraged to try
 
 You may also find it useful to use the Haskell interpreter, GHCi, to test your code by hand. To do this, run the `stack ghci` command, which should wait for further input on a `ghci> ` prompt. You can enter Haskell expressions at this prompt to evaluate them, including expressions that use functions defined in the assignment. The [`ghci` documentation](https://downloads.haskell.org/ghc/latest/docs/users_guide/ghci.html) has a fuller introduction to GHCi.
 
+**We strongly recommend** reading the [development and debugging tips](#development-and-debugging-tips) below, for a list of provided functions that you can use to test out your code in GHCi as you're working on it.
 
 # Problem Descriptions
 
