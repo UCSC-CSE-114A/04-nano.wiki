@@ -361,13 +361,27 @@ data Value = VInt Int
 
 First, let us define two helper functions, `lookupId` and `extend`, to work with environments.
 
-`lookupId :: Id -> Env -> Value` takes a variable name and an environment and returns the most recent binding for the variable in the environment. Unlike the `lookup` function from the previous assignment, `lookupId` returns `Value` instead of `Maybe Value`. If no such value is found, the function throws an error using the `throw` function:
+`lookupId :: Id -> Env -> Value` takes a variable name and an environment and returns the most recent binding for the variable in the environment. Unlike the `lookup` function from the previous assignment, `lookupId` returns `Value` instead of `Maybe Value`. If no such value is found, the function should throw an error using the `throw` function.  The error message can be anything that includes `"bound"` as a substring.  For example, if the name of the `Id` argument is `id` in your code, then you could write:
 
 ```haskell
-throw (Error ("unbound variable: " ++ x))
+throw (Error ("unbound variable: " ++ id))
 ```
 
-When you are done, you should get the following behavior:
+to get a useful error message in the situation where `id` is not bound in the environment.
+
+The `Eval.hs` file contains a pre-defined environment `env0` containing a few bindings:
+
+```haskell
+env0 :: Env
+env0 =  [ ("z1", VInt 0)
+        , ("x" , VInt 1)
+        , ("y" , VInt 2)
+        , ("z" , VInt 3)
+        , ("z1", VInt 4)
+        ]
+```
+
+When you are done implementing `lookupId`, you should get the following behavior:
 
 ```haskell
 >>> lookupId "z1" env0
@@ -444,11 +458,13 @@ Implement the `evalOp` function to handle the new binary operators.
 
 `Eq` and `Ne` compare two values for equality and inequality, respectively. These two operators should work for any pair of values regardless of their types. If the two values are equal (both in value and type), the result should be `VBool True`; otherwise, the result should be `VBool False`. The `Value` type is an instance of the `Eq` type class, so you can use the `==` and `/=` operators to compare values.
 
-`Lt` and `Le` compare two integer values for less than and less than or equal, respectively. If the first value is less than the second, the result should be `VBool True`; otherwise, the result should be `VBool False`. If either value is not an integer, the function should throw an error.
+`Lt` and `Le` compare two integer values for less than and less than or equal, respectively. If the first value is less than the second, the result should be `VBool True`; otherwise, the result should be `VBool False`. If either value is not an integer, the function should throw an error using `throw (Error "type error")`.
 
-`And` and `Or` are logical operators that take two Boolean values and return a new Boolean value. If either value is not a Boolean, the function should throw an error.
+`And` and `Or` are logical operators that take two Boolean values and return a new Boolean value. If either value is not a Boolean, the function should throw an error using `throw (Error "type error")`.
 
-If one of the operands is not of the correct type, the function should throw an error using `throw (Error "type error")`. Note that you will receive points as long as the error message contains the substring "type error". It is a good idea to include a more descriptive error message, such as the name of the operator that caused the error, to help with debugging.
+If one of the operands is not of the correct type, the function should throw an error using `throw (Error "type error")`.
+
+For an will receive points as long as the error message contains the substring "type error". But it is a good idea to include a more descriptive error message, such as the name of the operator that caused the error, to help with debugging -- so feel free to customize your error message.
 
 When you are done, you should get the following behavior:
 
@@ -484,7 +500,7 @@ True
 *** Exception: Error {errMsg = "type error"}
 ```
 
-Three operators from the previous part (`Plus`, `Minus`, and `Mul`) only work on integers, so you should throw an error if they are applied to non-integer values.
+Three operators from the previous part (`Plus`, `Minus`, and `Mul`) only work on integers, so you should throw an error using `throw (Error "type error")` (or a customized error message, as long as the string `"type error"` is in there) if they are applied to non-integer values.
 
 ```haskell
 >>> evalOp Plus (VBool True) (VInt 2)
@@ -497,7 +513,7 @@ Modify the `eval` function to handle Boolean expressions. You should implement t
 
 `EBool` simply evaluates to the `VBool` value it contains.
 
-`EIf` evaluates the first expression as a Boolean value. If it is `True`, the second expression is evaluated and returned. If it is `False`, the third expression is evaluated and returned. If the first expression is not a Boolean, the function should throw an error.
+`EIf` evaluates the first expression as a Boolean value. If it is `True`, the second expression is evaluated and returned. If it is `False`, the third expression is evaluated and returned. If the first expression is not a Boolean, the function should throw an error using `throw (Error "type error")` (or a customized error message, as long as the string `"type error"` is in there).
 
 ```haskell
 >>> eval [] (EBool True)
@@ -558,7 +574,7 @@ Next, extend the `eval` function to handle lambda expressions and function appli
 
 `ELam` evaluates to a closure value that captures the current environment, the formal parameter, and the body expression of the function.
 
-When evaluating a function application `EApp e1 e2`, we first evaluate the two sub-expressions. If `e1` evaluates to a closure value, we extend the closure's environment with the formal parameter and the value of `e2`, and then evaluate the body expression in the extended environment. If `e1` is not a closure value, the function should throw a type error.
+When evaluating a function application `EApp e1 e2`, we first evaluate the two sub-expressions. If `e1` evaluates to a closure value, we extend the closure's environment with the formal parameter and the value of `e2`, and then evaluate the body expression in the extended environment. If `e1` is not a closure value, the function should throw an error using `throw (Error "type error")` (or a customized error message, as long as the string `"type error"` is in there).
 
 Once you have implemented this functionality and
 recompiled, you should get the following behavior:
@@ -638,9 +654,11 @@ These two functions are different from regular functions in that they are not de
 
 Modify the `eval` function so that when a value is applied to `VPrim`, the function is called on the value and returns the new value.
 
-Then, implement the `head` and `tail` functions and add them to `prelude`. The `head` function should take a pair and return the first element, and the `tail` function should take a pair and return the second element. If the value is not a pair, the function should throw a type error. `prelude` is the default environment that is used when evaluating expressions. Add the `head` and `tail` functions to the `prelude` environment so they will be available when evaluating expressions.
+Then, implement the `head` and `tail` functions and add them to `prelude`. The `head` function should take a pair and return the first element, and the `tail` function should take a pair and return the second element. If the value is not a pair, the function should throw a type error using `throw (Error "type error")` (or a customized error message, as long as the string `"type error"` is in there).
 
-If `head` or `tail` is applied to a non-list value or the empty list, the function should throw an error.
+`prelude` is the default environment that is used when evaluating expressions. Add the `head` and `tail` functions to the `prelude` environment so they will be available when evaluating expressions.
+
+If `head` or `tail` is applied to a non-list value or the empty list, the function should throw an error.  Feel free to customize the error message as you see fit.  Applying `head` or `tail` to an empty list would be an error, but not a type error.  Applying them to a non-list value would be a type error.
 
 ```haskell
 >>> let el = EBin Cons (EInt 1) (EBin Cons (EInt 2) ENil)
