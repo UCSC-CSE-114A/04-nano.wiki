@@ -652,15 +652,23 @@ If `head` or `tail` is applied to a non-list value or the empty list, the functi
 (2 : [])
 ```
 
-##  Debugging Tips
+##  Development and Debugging Tips
 
-As with the previous assignments, you can use the `stack ghci` command to start the GHCi interpreter with your code loaded.
+As with the previous assignments, you can use the `stack ghci` command to start the GHCi interpreter with your code loaded.  We very strongly recommend using GHCi to develop and debug your code.
 
-This assignment provides a set of functions to help test your code.
+Before the *first* time you run `stack ghci`, you should run either `stack build` or `stack test`.  If you don't run either `stack build` or `stack test` first*, you'll see an error:
+
+```
+Could not find module ‘Language.Nano.Parser’
+```
+
+To explain what's happening here: notice that there are files called `Lexer.x` and `Parser.y` in the `Language/Nano/` directory. Those aren't quite ready to go as-is: `Lexer.x` needs to be run through a tool called `alex` that *generates* a lexer, and `Parser.y` needs to be run through a tool called `happy` that *generates* a parser. This is all set up for you already, and will happen when you run `stack build` or `stack test`.  However, `stack ghci` is merely an interface to GHCi, and doesn't know enough to run the `alex` and `happy`.  So if you get a `Could not find module ‘Language.Nano.Parser’` error, it's probably because `Language.Nano.Parser` *does not exist* yet, because that extra parser generation step still needs to happen, and you can make it happen by running `stack build` or `stack test`.
+
+In GHCi, we recommend using the following provided functions to develop and debug your code as you work on the assignment:
 
 ### `execExpr`
 
-The `execExpr` function takes an expression and evaluates it in the `prelude` environment. We used this function to test the examples in the problem descriptions. You can use it to test your code as well.
+The `execExpr` function takes an expression, represented as a Nano AST of type `Expr`, and evaluates the AST using `eval`, passing the `prelude` environment. We used this function to test the examples in the problem descriptions above, and you can use it to test your code as well.
 
 ```haskell
 >>> execExpr (EBin Plus (EInt 1) (EInt 2))
@@ -669,7 +677,7 @@ The `execExpr` function takes an expression and evaluates it in the `prelude` en
 
 ### `parse`
 
-The project comes with a parser that can parse a string into an expression. You can use  `parse :: String -> Expr` to obtain an expression from a string. 
+The project comes with a parser that can parse a string into a Nano AST of type `Expr`. You can use  `parse :: String -> Expr` to obtain an expression from a string. 
 
 ```haskell
 >>> parse "1 + 2"
@@ -688,7 +696,7 @@ ELam "x" (EBin Plus (EVar "x") (EInt 1))
 
 ### `execString`
 
-The `execString` function takes a string, parse the string into an expression, and evaluates it in the `prelude` environment. This function is useful for testing your code with strings.
+The `execString` function combines parsing and evaluation: it takes a string, parses the string into a Nano AST, and evaluates the AST usign `eval`, passing the `prelude` environment. This function is useful for testing your code with strings.
 
 ```haskell
 >>> execString "1 + 2"
@@ -703,11 +711,11 @@ The `execString` function takes a string, parse the string into an expression, a
 
 ### `execFile`
 
-The `execFile` function takes a file path, reads the file, and evaluates the contents in the `prelude` environment. This function is useful for testing your code with files.
+The `execFile` function takes a file path, reads the file's contents as a string, parses the string into a Nano AST, and evaluates the AST using `eval`, passing the `prelude` environment. This function is useful for testing your code with files.
 
 ```haskell
 >>> execFile "tests/input/t1.hs"
 45
 ```
 
-You can create your own test files using the Nano syntax and call `execFile` to evaluate them.
+You can write your own Nano programs, save them in files, and call `execFile` to evaluate them.
