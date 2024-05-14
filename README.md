@@ -116,12 +116,14 @@ You may also find it useful to use the Haskell interpreter, GHCi, to test your c
 
 # Problem Descriptions
 
-## Data Structures and Overview
+## Data Types and Overview
 
 In this assignment, you will build an interpreter
 for a subset of Haskell called *Nano*. The following
-data types (in `Types.hs`) are used to represent the
+data types (defined in [src/Language/Nano/Types.hs](../blob/main/src/Language/Nano/Types.hs)) are used to represent the
 different elements of the language.
+
+We strongly recommend reading the data type definitions in `src/Language/Nano/Types.hs` before you start working on the interpreter.
 
 ### Binary Operators
 
