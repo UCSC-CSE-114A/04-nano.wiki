@@ -487,7 +487,7 @@ True
 >>> evalOp Le (VInt 2) (VInt 1)
 False
 
->>> evalOp Le (VBol True) (VBool False)
+>>> evalOp Le (VBool True) (VBool False)
 *** Exception: Error {errMsg = "type error"}
 
 >>> evalOp And (VBool True) (VBool False)
