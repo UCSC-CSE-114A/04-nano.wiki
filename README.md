@@ -462,9 +462,7 @@ Implement the `evalOp` function to handle the new binary operators.
 
 `And` and `Or` are logical operators that take two Boolean values and return a new Boolean value. If either value is not a Boolean, the function should throw an error using `throw (Error "type error")`.
 
-If one of the operands is not of the correct type, the function should throw an error using `throw (Error "type error")`.
-
-For an will receive points as long as the error message contains the substring "type error". But it is a good idea to include a more descriptive error message, such as the name of the operator that caused the error, to help with debugging -- so feel free to customize your error message.
+For type errors, you will receive points as long as the error message contains the substring "type error". But it is a good idea to include a more descriptive error message, such as the name of the operator that caused the error, to help with debugging -- so feel free to customize your error messages.
 
 When you are done, you should get the following behavior:
 
