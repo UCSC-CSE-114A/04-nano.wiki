@@ -650,7 +650,7 @@ These two functions are different from regular functions in that they are not de
 
 `VPrim` is used to represent primitive functions. It takes a function of type `Value -> Value` that directly operates on values. When a primitive function is applied to a value, it will call the function with the value as an argument and return the result.
 
-Modify the `eval` function so that when a value is applied to `VPrim`, the function is called on the value and returns the new value.
+Modify the `eval` function so that when a `VPrim` is applied to a value, the function is called on the value and returns the new value.
 
 Then, implement the `head` and `tail` functions and add them to `prelude`. The `head` function should take a pair and return the first element, and the `tail` function should take a pair and return the second element. If the value is not a pair, the function should throw a type error using `throw (Error "type error")` (or a customized error message, as long as the string `"type error"` is in there).
 
