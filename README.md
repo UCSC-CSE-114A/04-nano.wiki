@@ -575,10 +575,10 @@ recompiled, you should get the following behavior:
 Make the above work for recursively defined functions. That is, when evaluating a `let`-expression, the binder should be able to refer to itself in the body expression. For example, the AST 
 
 ```haskell
-(ELet "fac" (ELam "n" (EIf (EBin Eq "n" (EInt 0)) 
+ELet "fac" (ELam "n" (EIf (EBin Eq "n" (EInt 0)) 
                            (EInt 1)
                            (EBin Mul "n" (EApp "fac" (EBin Minus "n" (EInt 1))))))
-     (EApp "fac" (EInt 10)))
+     (EApp "fac" (EInt 10))
 ```
 
 represents a program that defines a recursive function `fac` that computes the factorial of a number and then applies it to `10`:
