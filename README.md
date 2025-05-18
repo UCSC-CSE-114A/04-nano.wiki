@@ -40,7 +40,7 @@ When you are ready to submit your solutions to the autograder, follow these inst
 
 1. You **must** create a file `INTEGRITY.md` at the top level of your assignment repository in which you give credit to all sources you used while working on the assignment. Thorough citation is the way to avoid running afoul of accusations of misconduct.
     - **If you work as a team, then your team's INTEGRITY.md file should include the names of both teammates, and should explain how you collaborated on all the assignment problems.**
-    - So that you have an idea of the level of detail that is expected, there is an [example `INTEGRITY.md` file](https://ucsc-cse-114a.github.io/winter25-02/static_files/INTEGRITY.example.md) that you can reference.
+    - So that you have an idea of the level of detail that is expected, there is an [example `INTEGRITY.md` file](https://ucsc-cse-114a.github.io/spring25/static_files/INTEGRITY.example.md) that you can reference.
     - If you didn't reference any external sources, just say so in `INTEGRITY.md`.
 2. Commit and push your changes to your private repository on the CSE114A GitHub organization. (You should be doing this incrementally as you work on the assignment anyway.)
 3. Submit your solutions using the autograder client:
